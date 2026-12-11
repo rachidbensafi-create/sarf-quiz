@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أختبر نفسي - الدرس 9</title>
+<style>
+  :root { --teal:#0f7b80; --teal-d:#0b5a5e; --gold:#c9a227; --bg:#f7f5ef; --ink:#1d2b2c; --ok:#2e7d32; --bad:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Noto Naskh Arabic","Amiri","Traditional Arabic",Tahoma,sans-serif; background:var(--bg); color:var(--ink); line-height:1.9; }
+  header { background:var(--teal); color:#fff; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:1.5rem; }
+  header p { margin:4px 0 0; opacity:.9; font-size:1rem; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  nav.lessons { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; }
+  nav.lessons button { border:2px solid var(--teal); background:#fff; color:var(--teal-d); border-radius:999px; padding:6px 14px; font-size:1rem; cursor:pointer; font-family:inherit; }
+  nav.lessons button.active { background:var(--teal); color:#fff; }
+  h2 { color:var(--teal-d); font-size:1.25rem; border-bottom:2px solid var(--gold); padding-bottom:6px; }
+  .card { background:#fff; border:1px solid #e3dccb; border-radius:12px; padding:16px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .sentence { font-size:1.35rem; font-weight:700; color:var(--teal-d); margin:4px 0 8px; }
+  .q { font-size:1.05rem; margin:6px 0 10px; }
+  .opts { display:flex; flex-direction:column; gap:8px; }
+  .opt { text-align:right; border:2px solid #cfd8d8; background:#fcfcfa; border-radius:10px; padding:10px 14px; font-size:1.05rem; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .opt:hover:not([disabled]) { border-color:var(--teal); }
+  .opt[disabled] { cursor:default; }
+  .opt.right { border-color:var(--ok); background:#e8f5e9; }
+  .opt.wrong { border-color:var(--bad); background:#ffebee; }
+  .expl { margin-top:10px; padding:10px 12px; border-radius:8px; background:#fff8e1; display:none; }
+  .expl.show { display:block; }
+  .score { text-align:center; font-size:1.2rem; }
+  .big { font-size:2.4rem; font-weight:800; color:var(--teal-d); }
+  .badge { display:inline-block; background:var(--gold); color:#fff; padding:6px 16px; border-radius:999px; font-weight:700; margin-top:8px; }
+  .reset { display:block; margin:14px auto 0; background:var(--teal); color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:1rem; cursor:pointer; font-family:inherit; }
+  footer { text-align:center; font-size:.9rem; opacity:.7; padding:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>أختبر نفسي</h1>
+  <p>الصرف والتحويل خطوة بخطوة - السنة السادسة ابتدائي</p>
+</header>
+<main>
+  <nav class="lessons" id="nav"></nav>
+  <section id="lesson"></section>
+</main>
+<footer>تصحيح فوري لكل نموذج. النتيجة من 100 نقطة، والشارة عند 80 فأكثر.</footer>
+
+<script>
+const LESSONS = [
+ {
+  "n": 9,
+  "t": "الْعَدَدُ وَالْمَعْدُودُ",
+  "items": [
+   {
+    "s": "خَرَجَ ثَلَاثَةُ أَوْلَادٍ مِنَ الْبَيْتِ.",
+    "q": "كيف يتعامل العدد «ثَلَاثَةُ» مع المعدود «أَوْلَادٍ»؟",
+    "o": [
+     "لا يتغير",
+     "يخالفه",
+     "يطابقه"
+    ],
+    "a": 1,
+    "e": "من ثلاثة إلى عشرة يخالف العددُ المعدودَ: ثلاثةُ مع أولادٍ المذكر."
+   },
+   {
+    "s": "قَرَأْتُ أَرْبَعَ قِصَصٍ مُمْتِعَةٍ.",
+    "q": "ما الصواب مع «قِصَّةٌ» (مؤنث)؟",
+    "o": [
+     "أَرْبَعُ",
+     "أَرْبَعَةَ",
+     "أَرْبَعَ"
+    ],
+    "a": 2,
+    "e": "من ثلاثة إلى عشرة يخالف العدد المعدود: أَرْبَعَ قِصَصٍ."
+   },
+   {
+    "s": "رَتَّبْتُ مَكْتَبَتِي بِمُسَاعَدَةِ أَخِي.",
+    "q": "ما الصواب مع «كِتَابٌ» (مذكر) في العدد «أَحَدَ عَشَرَ»؟",
+    "o": [
+     "إِحْدَى عَشْرَةَ كِتَابًا",
+     "أَحَدَ عَشْرَ كِتَابًا",
+     "أَحَدَ عَشَرَ كِتَابًا"
+    ],
+    "a": 2,
+    "e": "أحد عشر يطابق المعدود المذكر، وإحدى عشرة للمؤنث."
+   },
+   {
+    "s": "فِي الْحَافِلَةِ عِشْرُونَ مَقْعَدًا.",
+    "q": "هل تتغير صيغة «عِشْرُونَ» مع المؤنث؟",
+    "o": [
+     "لا تتغير",
+     "تصبح عِشْرُونَ مَقْعَدَةً",
+     "تتغير إلى عِشْرِينَ"
+    ],
+    "a": 0,
+    "e": "ألفاظ العقود من عشرين إلى تسعين لا تتغير."
+   },
+   {
+    "s": "نَجَحَتْ خَمْسَ عَشْرَةَ طَالِبَةً.",
+    "q": "ما الصواب مع «طَالِبَةً» (مؤنث)؟",
+    "o": [
+     "خَمْسَةَ عَشَرَ",
+     "خَمْسُ عَشْرَةَ",
+     "خَمْسَ عَشْرَةَ"
+    ],
+    "a": 2,
+    "e": "من ثلاثة عشر إلى تسعة عشر يخالف في الوحدات ويطابق في العشرات: خَمْسَ عَشْرَةَ طَالِبَةً."
+   },
+   {
+    "s": "وَاحِدٌ وَعِشْرُونَ تِلْمِيذًا فِي الْفَصْلِ.",
+    "q": "كيف نقول 21 مع «تِلْمِيذٌ» (مذكر)؟",
+    "o": [
+     "وَاحِدٌ وَعِشْرُونَ تِلْمِيذًا",
+     "إِحْدَى وَعِشْرُونَ تِلْمِيذًا",
+     "عِشْرُونَ وَوَاحِدٌ تِلْمِيذًا"
+    ],
+    "a": 0,
+    "e": "في العدد المعطوف تطابق الوحدات 1 و2 مع المذكر: وَاحِدٌ وَعِشْرُونَ."
+   },
+   {
+    "s": "شَارَكَ فِي الْحَمْلَةِ اثْنَا عَشَرَ مُتَطَوِّعًا.",
+    "q": "أيّ الصيغ صحيحة مع «مُتَطَوِّعًا» المذكر؟",
+    "o": [
+     "اثْنَا عَشَرَ مُتَطَوِّعًا",
+     "اثْنَتَا عَشْرَةَ مُتَطَوِّعًا",
+     "اثْنَيْ عَشَرَ مُتَطَوِّعًا"
+    ],
+    "a": 0,
+    "e": "أحد عشر واثنا عشر يطابقان المعدود المذكر."
+   },
+   {
+    "s": "غَرَسْنَا سَبْعَ نَخَلَاتٍ أَمَامَ الْمَدْرَسَةِ.",
+    "q": "ما الصواب مع «نَخَلَاتٍ» (مؤنث)؟",
+    "o": [
+     "سَبْعَ",
+     "سَبْعٌ",
+     "سَبْعَةَ"
+    ],
+    "a": 0,
+    "e": "من ثلاثة إلى عشرة يخالف العدد المعدود المؤنث: سَبْعَ نَخَلَاتٍ."
+   },
+   {
+    "s": "عِنْدِي كُرَّاسَةٌ جَدِيدَةٌ فِي الْحَقِيبَةِ.",
+    "q": "كيف يُطابق العدد «وَاحِدٌ» المعدود المؤنث «كُرَّاسَةٌ»؟",
+    "o": [
+     "كُرَّاسَتَانِ وَاحِدٌ",
+     "كُرَّاسَةٌ وَاحِدٌ",
+     "كُرَّاسَةٌ وَاحِدَةٌ"
+    ],
+    "a": 2,
+    "e": "الواحد والاثنان يطابقان المعدود في التذكير والتأنيث: كُرَّاسَةٌ وَاحِدَةٌ."
+   },
+   {
+    "s": "يَنْبُتُ فِي الْحَدِيقَةِ ثَلَاثَةُ أَنْهَارٍ صَغِيرَةٍ.",
+    "q": "كيف نكتب 3 مع «نَهْرٌ» (مذكر)؟",
+    "o": [
+     "ثَلَاثَةَ أَنْهُرٍ",
+     "ثَلَاثَةُ أَنْهَارٍ",
+     "ثَلَاثُ أَنْهَارٍ"
+    ],
+    "a": 1,
+    "e": "من ثلاثة إلى عشرة يخالف المعدود المذكر، والمعدود جمع مجرور: ثَلَاثَةُ أَنْهَارٍ."
+   }
+  ]
+ }
+];
+
+const ORDER = [5, 2, 8, 0, 6, 3, 1, 4, 9, 7];
+
+const nav = document.getElementById("nav");
+const box = document.getElementById("lesson");
+let cur = 0;
+const score = {};
+
+function render(i) {
+  cur = i;
+  
+  [...nav.children].forEach((b, k) => b.classList.toggle("active", k === i));
+  const L = LESSONS[i];
+  let html = `<h2>الدرس ${L.n || (i + 1)}: ${L.t}</h2><p>أجب عن كل نموذج، وسيظهر التصحيح فوراً.</p>`;
+  ORDER.filter(k => k < L.items.length).forEach(k => {
+    const it = L.items[k];
+    html += `<div class="card" data-k="${k}">
+      <div class="sentence">${it.s}</div>
+      <div class="q">${it.q}</div>
+      <div class="opts">${it.o.map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join("")}</div>
+      <div class="expl">${it.e}</div>
+    </div>`;
+  });
+  html += `<div id="result"></div>`;
+  box.innerHTML = html;
+  box.querySelectorAll(".card").forEach(card => {
+    const k = +card.dataset.k;
+    card.querySelectorAll(".opt").forEach(btn => btn.addEventListener("click", () => {
+      if (card.dataset.done) return;
+      card.dataset.done = "1";
+      const j = +btn.dataset.j;
+      const ok = j === L.items[k].a;
+      card.querySelectorAll(".opt").forEach(b => { b.disabled = true; });
+      btn.classList.add(ok ? "right" : "wrong");
+      if (!ok) card.querySelectorAll(".opt")[L.items[k].a].classList.add("right");
+      card.querySelector(".expl").classList.add("show");
+      score[i] = score[i] || {};
+      score[i][k] = ok ? 1 : 0;
+      showResult(i);
+    }));
+  });
+  showResult(i);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showResult(i) {
+  const L = LESSONS[i];
+  const s = score[i] || {};
+  const answered = Object.keys(s).length;
+  const total = Object.values(s).reduce((a, b) => a + b, 0);
+  const el = document.getElementById("result");
+  if (answered < L.items.length) {
+    el.innerHTML = `<div class="card score">أجبت عن ${answered} من ${L.items.length}</div>`;
+    return;
+  }
+  let msg, badge;
+  if (total >= 8) { msg = "ممتاز! أتقنت الدرس"; badge = "شارة التفوّق: " + L.t; }
+  else if (total >= 5) { msg = "جيد، راجع النماذج التي أخطأت فيها"; badge = ""; }
+  else { msg = "راجع الخريطة واطلب مساعدة الأستاذ"; badge = ""; }
+  el.innerHTML = `<div class="card score"><div class="big">${total * 10} / 100</div><p>${msg}</p>${badge ? `<span class="badge">${badge}</span>` : ""}
+    <button class="reset" id="retry">إعادة الدرس</button></div>`;
+  document.getElementById("retry").addEventListener("click", () => { delete score[i]; render(i); });
+}
+
+LESSONS.forEach((L, i) => {
+  const b = document.createElement("button");
+  b.textContent = (i + 1);
+  b.title = L.t;
+  b.addEventListener("click", () => render(i));
+  nav.appendChild(b);
+});
+
+const m = location.hash.match(/lesson-(\d+)/);
+nav.style.display = "none"; render(0);
+</script>
+</body>
+</html>

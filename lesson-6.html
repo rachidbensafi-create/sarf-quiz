@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أختبر نفسي - الدرس 6</title>
+<style>
+  :root { --teal:#0f7b80; --teal-d:#0b5a5e; --gold:#c9a227; --bg:#f7f5ef; --ink:#1d2b2c; --ok:#2e7d32; --bad:#c62828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Noto Naskh Arabic","Amiri","Traditional Arabic",Tahoma,sans-serif; background:var(--bg); color:var(--ink); line-height:1.9; }
+  header { background:var(--teal); color:#fff; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:1.5rem; }
+  header p { margin:4px 0 0; opacity:.9; font-size:1rem; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  nav.lessons { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; }
+  nav.lessons button { border:2px solid var(--teal); background:#fff; color:var(--teal-d); border-radius:999px; padding:6px 14px; font-size:1rem; cursor:pointer; font-family:inherit; }
+  nav.lessons button.active { background:var(--teal); color:#fff; }
+  h2 { color:var(--teal-d); font-size:1.25rem; border-bottom:2px solid var(--gold); padding-bottom:6px; }
+  .card { background:#fff; border:1px solid #e3dccb; border-radius:12px; padding:16px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .sentence { font-size:1.35rem; font-weight:700; color:var(--teal-d); margin:4px 0 8px; }
+  .q { font-size:1.05rem; margin:6px 0 10px; }
+  .opts { display:flex; flex-direction:column; gap:8px; }
+  .opt { text-align:right; border:2px solid #cfd8d8; background:#fcfcfa; border-radius:10px; padding:10px 14px; font-size:1.05rem; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .opt:hover:not([disabled]) { border-color:var(--teal); }
+  .opt[disabled] { cursor:default; }
+  .opt.right { border-color:var(--ok); background:#e8f5e9; }
+  .opt.wrong { border-color:var(--bad); background:#ffebee; }
+  .expl { margin-top:10px; padding:10px 12px; border-radius:8px; background:#fff8e1; display:none; }
+  .expl.show { display:block; }
+  .score { text-align:center; font-size:1.2rem; }
+  .big { font-size:2.4rem; font-weight:800; color:var(--teal-d); }
+  .badge { display:inline-block; background:var(--gold); color:#fff; padding:6px 16px; border-radius:999px; font-weight:700; margin-top:8px; }
+  .reset { display:block; margin:14px auto 0; background:var(--teal); color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:1rem; cursor:pointer; font-family:inherit; }
+  footer { text-align:center; font-size:.9rem; opacity:.7; padding:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>أختبر نفسي</h1>
+  <p>الصرف والتحويل خطوة بخطوة - السنة السادسة ابتدائي</p>
+</header>
+<main>
+  <nav class="lessons" id="nav"></nav>
+  <section id="lesson"></section>
+</main>
+<footer>تصحيح فوري لكل نموذج. النتيجة من 100 نقطة، والشارة عند 80 فأكثر.</footer>
+
+<script>
+const LESSONS = [
+ {
+  "n": 6,
+  "t": "اسْمَا الزَّمَانِ وَالْمَكَانِ",
+  "items": [
+   {
+    "s": "يَلْعَبُ الْأَطْفَالُ فِي الْمَلْعَبِ.",
+    "q": "ما وزن «مَلْعَبٌ»؟",
+    "o": [
+     "مَفْعَلٌ",
+     "مُفْتَعَلٌ",
+     "مَفْعِلٌ"
+    ],
+    "a": 0,
+    "e": "مضارعه مفتوح العين (يَلْعَبُ)، فوزنه مَفْعَلٌ."
+   },
+   {
+    "s": "جَلَسَ الضُّيُوفُ فِي الْمَجْلِسِ الْكَبِيرِ.",
+    "q": "ما وزن «مَجْلِسٌ»؟",
+    "o": [
+     "مُفْعَلٌ",
+     "مَفْعِلٌ",
+     "مَفْعَلٌ"
+    ],
+    "a": 1,
+    "e": "مضارعه مكسور العين (يَجْلِسُ)، فوزنه مَفْعِلٌ."
+   },
+   {
+    "s": "الْمَوْعِدُ فِي السَّاعَةِ الثَّامِنَةِ مَسَاءً.",
+    "q": "ما وزن «مَوْعِدٌ»؟",
+    "o": [
+     "مَفْعِلٌ",
+     "مَفْعُلٌ",
+     "مَفْعَلٌ"
+    ],
+    "a": 0,
+    "e": "فاؤه واو (وَعَدَ)، فوزنه مَفْعِلٌ."
+   },
+   {
+    "s": "اِنْتَزَهَ الزُّوَّارُ فِي الْحَدِيقَةِ الْعَامَّةِ.",
+    "q": "ما وزن «مُنْتَزَهٌ»؟",
+    "o": [
+     "مَفْعَلٌ",
+     "مُفْتَعَلٌ",
+     "مُفْعَلٌ"
+    ],
+    "a": 1,
+    "e": "من غير الثلاثي يُصاغ على وزن اسم المفعول: مُفْتَعَلٌ."
+   },
+   {
+    "s": "وَصَلْنَا إِلَى مَوْقِفِ الْحَافِلَاتِ عِنْدَ الظُّهْرِ.",
+    "q": "ما نوع «مَوْقِفٍ» في هذه الجملة؟",
+    "o": [
+     "اسم مكان",
+     "اسم فاعل",
+     "اسم زمان"
+    ],
+    "a": 0,
+    "e": "يدل على المكان الذي نقف فيه: اسم مكان."
+   },
+   {
+    "s": "نَعُودُ إِلَى الْبَيْتِ عِنْدَ الْمَغْرِبِ.",
+    "q": "ما نوع «الْمَغْرِبِ» في هذه الجملة؟",
+    "o": [
+     "اسم آلة",
+     "اسم مكان",
+     "اسم زمان"
+    ],
+    "a": 2,
+    "e": "يدل على وقت الغروب: اسم زمان."
+   },
+   {
+    "s": "كَتَبَ التَّلَامِيذُ فِي الْمَكْتَبِ.",
+    "q": "ما وزن «مَكْتَبٌ»؟",
+    "o": [
+     "مَفْعَلٌ",
+     "مُفْعَلٌ",
+     "مَفْعِلٌ"
+    ],
+    "a": 0,
+    "e": "مضارع «كَتَبَ» مضموم العين (يَكْتُبُ)، فوزنه مَفْعَلٌ."
+   },
+   {
+    "s": "الْمُلْتَقَى مَكَانُ اللِّقَاءِ بَيْنَ الزُّمَلَاءِ.",
+    "q": "ما وزن «مُلْتَقًى»؟",
+    "o": [
+     "مَفْعَلٌ",
+     "مَفْعِلٌ",
+     "مُفْتَعَلٌ"
+    ],
+    "a": 2,
+    "e": "مصوغ من الفعل غير الثلاثي «اِلْتَقَى» على وزن مُفْتَعَلٌ."
+   },
+   {
+    "s": "يَعْمَلُ الْعُلَمَاءُ فِي الْمُخْتَبَرِ.",
+    "q": "ما وزن «مُخْتَبَرٌ»؟",
+    "o": [
+     "مُفْتَعَلٌ",
+     "مَفْعَلٌ",
+     "مُفَعَّلٌ"
+    ],
+    "a": 0,
+    "e": "مصوغ من الفعل غير الثلاثي «اِخْتَبَرَ» على وزن مُفْتَعَلٌ."
+   },
+   {
+    "s": "ذَهَبْنَا إِلَى الْمَوْلِدِ الشَّعْبِيِّ فِي الْمَدِينَةِ.",
+    "q": "ما وزن «مَوْلِدٍ» من الفعل «وَلَدَ»؟",
+    "o": [
+     "مُفْعَلٌ",
+     "مَفْعَلٌ",
+     "مَفْعِلٌ"
+    ],
+    "a": 2,
+    "e": "مضارع «وَلَدَ» مكسور العين (يَلِدُ)، فوزنه مَفْعِلٌ."
+   }
+  ]
+ }
+];
+
+const ORDER = [5, 2, 8, 0, 6, 3, 1, 4, 9, 7];
+
+const nav = document.getElementById("nav");
+const box = document.getElementById("lesson");
+let cur = 0;
+const score = {};
+
+function render(i) {
+  cur = i;
+  
+  [...nav.children].forEach((b, k) => b.classList.toggle("active", k === i));
+  const L = LESSONS[i];
+  let html = `<h2>الدرس ${L.n || (i + 1)}: ${L.t}</h2><p>أجب عن كل نموذج، وسيظهر التصحيح فوراً.</p>`;
+  ORDER.filter(k => k < L.items.length).forEach(k => {
+    const it = L.items[k];
+    html += `<div class="card" data-k="${k}">
+      <div class="sentence">${it.s}</div>
+      <div class="q">${it.q}</div>
+      <div class="opts">${it.o.map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join("")}</div>
+      <div class="expl">${it.e}</div>
+    </div>`;
+  });
+  html += `<div id="result"></div>`;
+  box.innerHTML = html;
+  box.querySelectorAll(".card").forEach(card => {
+    const k = +card.dataset.k;
+    card.querySelectorAll(".opt").forEach(btn => btn.addEventListener("click", () => {
+      if (card.dataset.done) return;
+      card.dataset.done = "1";
+      const j = +btn.dataset.j;
+      const ok = j === L.items[k].a;
+      card.querySelectorAll(".opt").forEach(b => { b.disabled = true; });
+      btn.classList.add(ok ? "right" : "wrong");
+      if (!ok) card.querySelectorAll(".opt")[L.items[k].a].classList.add("right");
+      card.querySelector(".expl").classList.add("show");
+      score[i] = score[i] || {};
+      score[i][k] = ok ? 1 : 0;
+      showResult(i);
+    }));
+  });
+  showResult(i);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showResult(i) {
+  const L = LESSONS[i];
+  const s = score[i] || {};
+  const answered = Object.keys(s).length;
+  const total = Object.values(s).reduce((a, b) => a + b, 0);
+  const el = document.getElementById("result");
+  if (answered < L.items.length) {
+    el.innerHTML = `<div class="card score">أجبت عن ${answered} من ${L.items.length}</div>`;
+    return;
+  }
+  let msg, badge;
+  if (total >= 8) { msg = "ممتاز! أتقنت الدرس"; badge = "شارة التفوّق: " + L.t; }
+  else if (total >= 5) { msg = "جيد، راجع النماذج التي أخطأت فيها"; badge = ""; }
+  else { msg = "راجع الخريطة واطلب مساعدة الأستاذ"; badge = ""; }
+  el.innerHTML = `<div class="card score"><div class="big">${total * 10} / 100</div><p>${msg}</p>${badge ? `<span class="badge">${badge}</span>` : ""}
+    <button class="reset" id="retry">إعادة الدرس</button></div>`;
+  document.getElementById("retry").addEventListener("click", () => { delete score[i]; render(i); });
+}
+
+LESSONS.forEach((L, i) => {
+  const b = document.createElement("button");
+  b.textContent = (i + 1);
+  b.title = L.t;
+  b.addEventListener("click", () => render(i));
+  nav.appendChild(b);
+});
+
+const m = location.hash.match(/lesson-(\d+)/);
+nav.style.display = "none"; render(0);
+</script>
+</body>
+</html>
